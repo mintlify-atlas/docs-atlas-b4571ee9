@@ -26,8 +26,8 @@ Before you begin, make sure the following tools are installed:
 <Steps>
   <Step title="Clone the repository">
     ```bash
-    git clone https://github.com/your-org/happypets-api.git
-    cd happypets-api
+    git clone https://github.com/RosalesJhordi/HappyPets-API.git
+    cd HappyPets-API
     ```
   </Step>
 
@@ -91,14 +91,6 @@ Before you begin, make sure the following tools are installed:
     This creates all required tables: `users`, `productos`, `servicios`, `citas`, `compras`, `personal_access_tokens`, and `notifications`.
   </Step>
 
-  <Step title="Create the storage symlink">
-    ```bash
-    php artisan storage:link
-    ```
-
-    This links `public/storage` to `storage/app/public`, making uploaded product and service images accessible over HTTP.
-  </Step>
-
   <Step title="Start the development server">
     ```bash
     php artisan serve
@@ -119,9 +111,9 @@ Before you begin, make sure the following tools are installed:
     To test authentication, register a user and request a token:
 
     ```bash
-    curl -X POST http://localhost:8000/api/register \
+    curl -X POST http://localhost:8000/api/Registro \
       -H "Content-Type: application/json" \
-      -d '{"dni":"12345678","telefono":"600000000","password":"secret123","permisos":"cliente"}'
+      -d '{"dni":"12345678","telefono":"600000000","password":"secret123","password_confirmation":"secret123"}'
     ```
   </Step>
 </Steps>
@@ -137,11 +129,11 @@ These directories are served statically and do not require additional configurat
 
 ## Next steps
 
-<Columns cols={2}>
+<CardGroup cols={2}>
   <Card title="Configuration" icon="sliders" href="/guides/configuration">
     Learn about all available environment variables and how to tune the API for your environment.
   </Card>
   <Card title="Error handling" icon="triangle-alert" href="/guides/errors">
     Understand the standard error response format and HTTP status codes used by the API.
   </Card>
-</Columns>
+</CardGroup>

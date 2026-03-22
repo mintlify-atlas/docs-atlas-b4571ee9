@@ -133,11 +133,11 @@ Uploaded images are stored inside Laravel's public disk and served directly over
 | Product images | `public/ServidorProductos/` |
 | Service images | `public/ServidorServicios/` |
 
-After running `php artisan storage:link`, these files are accessible at:
+These directories are served directly from the `public/` folder and are accessible at:
 
 ```
-http://localhost:8000/storage/ServidorProductos/{filename}
-http://localhost:8000/storage/ServidorServicios/{filename}
+http://localhost:8000/ServidorProductos/{filename}
+http://localhost:8000/ServidorServicios/{filename}
 ```
 
 <Note>

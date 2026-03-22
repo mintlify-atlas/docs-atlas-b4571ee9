@@ -169,15 +169,15 @@ Other examples of 404 messages:
   </Accordion>
 
   <Accordion title="Wrong credentials at login">
-    Providing incorrect credentials (DNI or password) during login returns `401 Unauthorized`.
+    Providing incorrect credentials (DNI or password) during login returns HTTP 200 with an `error` key. Note this is not a 401 — check the response body for the error field.
 
     ```json
     {
-      "error": "No Autorizado"
+      "error": "Credenciales Incorrectas"
     }
     ```
 
-    **Fix:** Verify the `dni` and `password` values and retry.
+    **Fix:** Verify the `dni` and `password` values and retry. Always check for the `error` key even on 200 responses from the login endpoint.
   </Accordion>
 </AccordionGroup>
 

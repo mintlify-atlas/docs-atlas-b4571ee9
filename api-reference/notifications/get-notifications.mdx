@@ -1,7 +1,7 @@
 ---
 title: 'Get notifications'
-description: 'GET /api/Notificaciones/{id} — retrieve database notifications for a user. Requires authentication.'
-api: 'GET /api/Notificaciones/{id}'
+description: 'GET /api/Notificaciones/{permisos} — retrieve unread notifications for users matching a role. Requires authentication.'
+api: 'GET /api/Notificaciones/{permisos}'
 ---
 
 <Note>
@@ -9,25 +9,25 @@ api: 'GET /api/Notificaciones/{id}'
 </Note>
 
 <Tip>
-  This endpoint uses Laravel's built-in database notification system. Notifications are stored in the `notifications` table and include a `type`, `data` payload, and a `read_at` timestamp.
+  This endpoint looks up the first user whose `permisos` field matches the path parameter (e.g., `Administrador`) and returns their unread database notifications. It is primarily used by admin clients to poll for new appointment notifications.
 </Tip>
 
 ## Request
 
 ### Path parameters
 
-<ParamField path="id" type="integer" required>
-  The ID of the user whose notifications you want to retrieve.
+<ParamField path="permisos" type="string" required>
+  The role/permission string to look up. The API finds the first user whose `permisos` field matches this value and returns their unread notifications. Use `Administrador` to fetch admin notifications.
 </ParamField>
 
 ## Response
 
 ### 200 — success
 
-Returns an array of Laravel database notification objects for the specified user.
+Returns the unread notifications for the matched user.
 
 <ResponseField name="notifications" type="object[]">
-  Array of notification records.
+  Array of unread notification records.
   <Expandable title="notification properties">
     <ResponseField name="id" type="string">
       UUID that uniquely identifies the notification.
@@ -42,16 +42,13 @@ Returns an array of Laravel database notification objects for the specified user
       ID of the user who received the notification.
     </ResponseField>
     <ResponseField name="data" type="object">
-      JSON payload specific to the notification type.
+      JSON payload of the notification. For `NuevaCita` notifications:
       <Expandable title="NuevaCita data properties">
+        <ResponseField name="mensaje" type="string">
+          Human-readable summary, e.g. `"Nueva Cita de para 2026-04-15 a las 10:30"`.
+        </ResponseField>
         <ResponseField name="id_cliente" type="integer">
           ID of the client who booked the appointment.
-        </ResponseField>
-        <ResponseField name="hora" type="string">
-          Appointment time.
-        </ResponseField>
-        <ResponseField name="fecha" type="string">
-          Appointment date.
         </ResponseField>
       </Expandable>
     </ResponseField>
@@ -67,11 +64,17 @@ Returns an array of Laravel database notification objects for the specified user
   </Expandable>
 </ResponseField>
 
+### 404 — user not found
+
+<ResponseField name="error" type="string">
+  `"Usuario no encontrado"` — no user with the given `permisos` value exists.
+</ResponseField>
+
 <RequestExample>
 
 ```bash cURL
 curl --request GET \
-  --url https://api.happypets.com/api/Notificaciones/1 \
+  --url http://localhost:8000/api/Notificaciones/Administrador \
   --header 'Authorization: Bearer <token>'
 ```
 
@@ -88,15 +91,20 @@ curl --request GET \
       "notifiable_type": "App\\Models\\User",
       "notifiable_id": 1,
       "data": {
-        "id_cliente": 42,
-        "hora": "10:30",
-        "fecha": "2026-04-15"
+        "mensaje": "Nueva Cita de para 2026-04-15 a las 10:30",
+        "id_cliente": 42
       },
       "read_at": null,
       "created_at": "2026-03-20T14:00:00.000000Z",
       "updated_at": "2026-03-20T14:00:00.000000Z"
     }
   ]
+}
+```
+
+```json 404
+{
+  "error": "Usuario no encontrado"
 }
 ```
 
