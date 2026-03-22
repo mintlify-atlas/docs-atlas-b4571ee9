@@ -1,0 +1,232 @@
+---
+title: 'Authentication'
+description: 'Understand how HappyPets API issues and validates bearer tokens using Laravel Sanctum personal access tokens.'
+keywords: ['authentication', 'token', 'sanctum', 'bearer', 'authorization', 'login', 'register']
+---
+
+HappyPets API uses **Laravel Sanctum personal access tokens (PATs)** for authentication. Every protected route requires a valid token in the `Authorization` header.
+
+## How it works
+
+1. A client registers or logs in via a public endpoint.
+2. The API creates a Sanctum PAT and returns it in the response body.
+3. The client stores the token and sends it with every subsequent request as a `Bearer` token.
+4. The `TokenVerify` middleware validates the token against the `personal_access_tokens` table on every protected route. Requests with a missing or invalid token receive a `401 Unauthorized` response.
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB
+
+    Client->>API: POST /api/Autenticar (dni + password)
+    API->>DB: Validate credentials
+    DB-->>API: User record
+    API->>DB: Create personal_access_token
+    DB-->>API: Token string
+    API-->>Client: { token: "..." }
+    Client->>API: GET /api/DatosUsuario (Authorization: Bearer ...)
+    API->>DB: Lookup token
+    DB-->>API: Valid / Invalid
+    API-->>Client: 200 OK or 401 Unauthorized
+```
+
+---
+
+## Registration
+
+**Endpoint:** `POST /api/Registro`
+
+Creates a new user account and returns a bearer token immediately — no separate login step required.
+
+### Request fields
+
+<ParamField body="dni" type="string" required>
+  National identity number. Must be exactly 8 characters.
+</ParamField>
+
+<ParamField body="telefono" type="string" required>
+  Phone number. Must be unique across all users.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Account password. Minimum 6 characters.
+</ParamField>
+
+<ParamField body="password_confirmation" type="string" required>
+  Must match the `password` field exactly.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url http://127.0.0.1:8000/api/Registro \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "dni": "12345678",
+    "telefono": "987654321",
+    "password": "secret123",
+    "password_confirmation": "secret123"
+  }'
+```
+
+### Response
+
+<ResponseField name="mensaje" type="string" required>
+  Confirmation message: `"Registro exitoso"`.
+</ResponseField>
+
+<ResponseField name="token" type="string" required>
+  Sanctum personal access token. Use this as your `Bearer` token.
+</ResponseField>
+
+```json
+{
+  "mensaje": "Registro exitoso",
+  "token": "1|abc123xyz..."
+}
+```
+
+---
+
+## Login
+
+**Endpoint:** `POST /api/Autenticar`
+
+Authenticates an existing user and returns a new bearer token. Responds with HTTP `201 Created`.
+
+### Request fields
+
+<ParamField body="dni" type="string" required>
+  The user's registered DNI.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  The user's password.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url http://127.0.0.1:8000/api/Autenticar \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "dni": "12345678",
+    "password": "secret123"
+  }'
+```
+
+### Response
+
+<ResponseField name="mensaje" type="string" required>
+  Confirmation message: `"Autenticado"`.
+</ResponseField>
+
+<ResponseField name="token" type="string" required>
+  Sanctum personal access token.
+</ResponseField>
+
+```json
+{
+  "mensaje": "Autenticado",
+  "token": "2|def456uvw..."
+}
+```
+
+---
+
+## Using the token in requests
+
+Include the token in the `Authorization` header of every request to a protected endpoint.
+
+```bash
+curl --request GET \
+  --url http://127.0.0.1:8000/api/DatosUsuario \
+  --header 'Authorization: Bearer 2|def456uvw...'
+```
+
+<Tip>
+  Store the token securely (e.g., in an environment variable or a secure secrets store). Avoid hardcoding it in source code or committing it to version control.
+</Tip>
+
+### Protected endpoints
+
+All routes under the `TokenVerify` middleware group require a valid bearer token:
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/ReservarCita` | Book an appointment |
+| `GET` | `/api/AllCitas` | List all appointments |
+| `GET` | `/api/UserCita` | List the authenticated user's appointments |
+| `POST` | `/api/NewCompra` | Create a purchase |
+| `POST` | `/api/UserCompra` | Get user purchases |
+| `POST` | `/api/DelCompra` | Delete a purchase |
+| `POST` | `/api/AddProducto` | Add a product |
+| `POST` | `/api/DelProducto` | Delete a product |
+| `POST` | `/api/EditProducto` | Edit a product |
+| `POST` | `/api/NewServicio` | Add a service |
+| `GET` | `/api/DatosUsuario` | Get authenticated user's profile |
+| `GET` | `/api/Notificaciones/{id}` | Get appointment notifications |
+| `GET` | `/api/Ususarios` | List all users |
+
+---
+
+## Role system
+
+Each user is assigned one of two roles at registration time:
+
+| Role | Assigned when |
+|------|---------------|
+| `Administrador` | The registered DNI matches the hardcoded administrator DNI (`71654843`) |
+| `Usuario` | All other DNIs |
+
+<Note>
+  The `permisos` field in the user object reflects the assigned role. You can retrieve it from `GET /api/DatosUsuario`.
+</Note>
+
+<Warning>
+  Administrator access is granted solely by DNI match at registration. There is no role-promotion endpoint. If you need to create an admin account, register using the DNI `71654843`.
+</Warning>
+
+---
+
+## Invalid or missing tokens
+
+The `TokenVerify` middleware rejects requests that do not provide a valid token.
+
+### Missing `Authorization` header
+
+```bash
+curl --request GET \
+  --url http://127.0.0.1:8000/api/DatosUsuario
+```
+
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+**HTTP status:** `401 Unauthorized`
+
+### Invalid or expired token
+
+```bash
+curl --request GET \
+  --url http://127.0.0.1:8000/api/DatosUsuario \
+  --header 'Authorization: Bearer invalid-token-here'
+```
+
+```json
+{
+  "message": "Unauthorized"
+}
+```
+
+**HTTP status:** `401 Unauthorized`
+
+<Warning>
+  Tokens are validated on every request by looking them up in the `personal_access_tokens` table. If a token is deleted from the database it becomes invalid immediately, even if it was recently issued.
+</Warning>

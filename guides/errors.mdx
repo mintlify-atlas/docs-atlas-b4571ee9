@@ -1,0 +1,250 @@
+---
+title: 'Error handling'
+description: 'Standard error response format and HTTP status codes returned by the HappyPets API.'
+keywords: ['errors', 'http status codes', 'validation', 'unauthorized', 'not found', 'error handling']
+---
+
+All error responses from the HappyPets API follow a consistent JSON structure. This page documents the format, all status codes, and tips for handling errors in client code.
+
+## Response format
+
+Every error response has an `error` key at the top level. The value is either a plain string (for single errors) or an object (for field-level validation errors).
+
+### String error
+
+Returned for authentication failures, not-found errors, and other single-message errors.
+
+```json
+{
+  "error": "No Autorizado"
+}
+```
+
+### Validation error
+
+Returned when request data fails validation. Each key in the `error` object is a field name; the value is an array of one or more error messages.
+
+```json
+{
+  "error": {
+    "dni": ["The dni field is required."],
+    "password": [
+      "The password field is required.",
+      "The password must be at least 8 characters."
+    ]
+  }
+}
+```
+
+## Error response fields
+
+<ResponseField name="error" type="string | object" required>
+  The error payload. A string for single-message errors; an object for validation errors.
+
+  <Expandable title="When error is an object (validation errors)">
+    <ResponseField name="[field_name]" type="string[]">
+      Array of human-readable error messages for the named request field. Multiple messages appear when a field fails more than one validation rule.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## HTTP status codes
+
+### 200 OK
+
+The request succeeded. The response body contains the requested resource or a success confirmation.
+
+```json
+{
+  "id": 1,
+  "nmproducto": "Shampoo para perros",
+  "precio": 12.99,
+  "stock": 50
+}
+```
+
+### 201 Created
+
+A new resource was successfully created (e.g., a new user, product, or appointment).
+
+```json
+{
+  "message": "Usuario creado exitosamente",
+  "token": "1|abc123..."
+}
+```
+
+### 400 Bad Request
+
+The request failed validation. The `error` field is an object mapping each invalid field to its error messages.
+
+```json
+{
+  "error": {
+    "dni": ["The dni field is required."],
+    "telefono": ["The telefono must be a valid phone number."]
+  }
+}
+```
+
+<Tip>
+  Iterate over the keys of `error` to display field-specific messages next to form inputs in your client.
+</Tip>
+
+### 401 Unauthorized
+
+Returned in two scenarios:
+
+**Missing or expired Sanctum token:**
+
+```json
+{
+  "error": "No Autorizado"
+}
+```
+
+**Invalid personal access token (PAT):**
+
+```json
+{
+  "error": "Token PAT invalido"
+}
+```
+
+<Note>
+  All protected endpoints require a valid Sanctum token in the `Authorization` header. Include it as a Bearer token:
+
+  ```http
+  Authorization: Bearer {your_token}
+  ```
+</Note>
+
+### 404 Not Found
+
+The requested resource does not exist. The message identifies the resource type.
+
+```json
+{
+  "error": "Producto no encontrado"
+}
+```
+
+Other examples of 404 messages:
+
+```json
+{ "error": "Servicio no encontrado" }
+{ "error": "Cita no encontrada" }
+{ "error": "Usuario no encontrado" }
+```
+
+## Authentication errors in detail
+
+<AccordionGroup>
+  <Accordion title="No token provided">
+    When a request reaches a protected route without an `Authorization` header, Sanctum returns `401 Unauthorized`.
+
+    ```bash
+    curl -X GET http://localhost:8000/api/productos
+    ```
+
+    ```json
+    {
+      "error": "No Autorizado"
+    }
+    ```
+
+    **Fix:** Include the token returned at login in the `Authorization` header.
+  </Accordion>
+
+  <Accordion title="Token revoked or malformed">
+    If the token has been revoked (e.g., the user logged out) or is otherwise invalid, the API returns `401` with a specific message.
+
+    ```json
+    {
+      "error": "Token PAT invalido"
+    }
+    ```
+
+    **Fix:** Re-authenticate to obtain a fresh token.
+  </Accordion>
+
+  <Accordion title="Wrong credentials at login">
+    Providing incorrect credentials (DNI or password) during login returns `401 Unauthorized`.
+
+    ```json
+    {
+      "error": "No Autorizado"
+    }
+    ```
+
+    **Fix:** Verify the `dni` and `password` values and retry.
+  </Accordion>
+</AccordionGroup>
+
+## Handling errors in client code
+
+<Tip>
+  Determine whether `error` is a string or object before rendering it. A simple type check avoids runtime crashes.
+</Tip>
+
+The following pattern covers all error shapes returned by the API:
+
+```javascript
+async function apiFetch(url, options = {}) {
+  const response = await fetch(url, options);
+
+  if (!response.ok) {
+    const body = await response.json();
+
+    if (typeof body.error === 'string') {
+      // Single-message error: 401, 404, etc.
+      throw new Error(body.error);
+    }
+
+    if (typeof body.error === 'object') {
+      // Validation error: 400
+      // body.error = { field: ["message", ...], ... }
+      const messages = Object.entries(body.error)
+        .flatMap(([field, msgs]) => msgs.map(msg => `${field}: ${msg}`))
+        .join('\n');
+      throw new Error(messages);
+    }
+  }
+
+  return response.json();
+}
+```
+
+```python
+import requests
+
+def api_fetch(url, **kwargs):
+    response = requests.request(**kwargs, url=url)
+
+    if not response.ok:
+        body = response.json()
+        error = body.get("error")
+
+        if isinstance(error, str):
+            raise Exception(error)
+
+        if isinstance(error, dict):
+            messages = [
+                f"{field}: {msg}"
+                for field, msgs in error.items()
+                for msg in msgs
+            ]
+            raise Exception("\n".join(messages))
+
+    return response.json()
+```
+
+## Status code summary
+
+| Status | Meaning | `error` type |
+|---|---|---|
+| `200` | Success | — |
+| `201` | Created | — |
+| `400` | Validation failed | `object` |
+| `401` | Unauthorized / invalid token | `string` |
+| `404` | Resource not found | `string` |

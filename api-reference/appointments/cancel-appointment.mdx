@@ -1,0 +1,34 @@
+---
+title: 'Cancel appointment'
+description: 'POST /api/CancelarCita — cancel an existing appointment. Requires authentication.'
+api: 'POST /api/CancelarCita'
+---
+
+<Warning>
+  This endpoint is registered in the API routes but the controller action has not been implemented yet. Calling this route will result in an error. Do not use this endpoint in production until it is fully implemented.
+</Warning>
+
+<Note>
+  This endpoint requires a valid Bearer token in the `Authorization` header.
+</Note>
+
+## Request
+
+### Body parameters
+
+The expected request body is not yet defined. Parameters will be documented once the endpoint is implemented.
+
+## Response
+
+Response behaviour is undefined until the endpoint is implemented.
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.happypets.com/api/CancelarCita \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json'
+```
+
+</RequestExample>

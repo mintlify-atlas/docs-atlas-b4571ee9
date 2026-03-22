@@ -1,0 +1,84 @@
+---
+title: 'Create product'
+description: 'POST /api/AddProducto — Add a new product to the catalog. Requires admin authentication.'
+---
+
+<Warning>This endpoint requires a valid Bearer token with admin privileges.</Warning>
+
+## Request parameters
+
+This endpoint accepts `multipart/form-data` because it includes a file upload.
+
+<ParamField body="nmproducto" type="string" required>
+  Unique name for the product. Must not already exist in the database.
+</ParamField>
+
+<ParamField body="descripcion" type="string" required>
+  Detailed description of the product.
+</ParamField>
+
+<ParamField body="categoria" type="string" required>
+  Category the product belongs to.
+</ParamField>
+
+<ParamField body="precio" type="number" required>
+  Price of the product.
+</ParamField>
+
+<ParamField body="stock" type="number" required>
+  Initial stock quantity available.
+</ParamField>
+
+<ParamField body="imagen" type="file" required>
+  Image file for the product. The file is stored in `public/ServidorProductos/` with a UUID-based filename.
+</ParamField>
+
+<Note>The image is renamed to a UUID string on the server (e.g., `550e8400-e29b-41d4-a716-446655440000.jpg`). The original filename is not preserved.</Note>
+
+## Response fields
+
+<ResponseField name="mensaje" type="string">
+  Confirmation message. Returns `"Producto agregado correctamente"` on success.
+</ResponseField>
+
+## Error responses
+
+| Status | Description |
+| ------ | ----------- |
+| `400`  | Validation failed. The response body contains an `error` object with field-level messages. |
+| `401`  | Missing or invalid Bearer token. |
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.example.com/api/AddProducto \
+  --header 'Authorization: Bearer <token>' \
+  --form 'nmproducto=Shampoo antipulgas' \
+  --form 'descripcion=Shampoo especializado para el control de pulgas y garrapatas.' \
+  --form 'categoria=Higiene' \
+  --form 'precio=15.99' \
+  --form 'stock=100' \
+  --form 'imagen=@/path/to/image.jpg'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "mensaje": "Producto agregado correctamente"
+}
+```
+
+```json 400
+{
+  "error": {
+    "nmproducto": ["The nmproducto has already been taken."],
+    "stock": ["The stock field is required."]
+  }
+}
+```
+
+</ResponseExample>

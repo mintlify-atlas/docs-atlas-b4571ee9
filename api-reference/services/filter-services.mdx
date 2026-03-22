@@ -1,0 +1,90 @@
+---
+title: 'Filter services'
+description: 'POST /api/FiltrarServicio — Retrieve services filtered by category.'
+---
+
+<Note>This is a public endpoint. No authentication is required.</Note>
+
+## Request parameters
+
+<ParamField body="categoria" type="string" required>
+  The category to filter services by. Only services matching this exact category value are returned.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="servicios" type="object[]">
+  Array of service objects matching the requested category.
+  <Expandable title="service object properties">
+    <ResponseField name="id" type="number">
+      Unique identifier for the service.
+    </ResponseField>
+    <ResponseField name="nm_servicio" type="string">
+      Name of the service.
+    </ResponseField>
+    <ResponseField name="duracion_aprox" type="string">
+      Approximate duration of the service.
+    </ResponseField>
+    <ResponseField name="descripcion" type="string">
+      Detailed description of the service.
+    </ResponseField>
+    <ResponseField name="precio" type="number">
+      Price of the service.
+    </ResponseField>
+    <ResponseField name="categoria" type="string">
+      Category the service belongs to.
+    </ResponseField>
+    <ResponseField name="imagen" type="string">
+      Filename of the service image stored in `public/ServidorServicios/`.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of when the record was created.
+    </ResponseField>
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp of when the record was last updated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Tip>If no services match the given category, the response will return an empty `servicios` array with HTTP 200.</Tip>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.example.com/api/FiltrarServicio \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "categoria": "Consultas"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "servicios": [
+    {
+      "id": 1,
+      "nm_servicio": "Consulta general",
+      "duracion_aprox": "30 minutos",
+      "descripcion": "Revisión general del estado de salud de la mascota.",
+      "precio": 50.00,
+      "categoria": "Consultas",
+      "imagen": "550e8400-e29b-41d4-a716-446655440000.jpg",
+      "created_at": "2024-01-15T10:00:00.000000Z",
+      "updated_at": "2024-01-15T10:00:00.000000Z"
+    }
+  ]
+}
+```
+
+```json 200 (no results)
+{
+  "servicios": []
+}
+```
+
+</ResponseExample>

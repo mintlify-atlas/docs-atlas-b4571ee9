@@ -1,0 +1,79 @@
+---
+title: 'Edit product'
+description: 'POST /api/EditProducto — Update an existing product. Requires admin authentication.'
+---
+
+<Warning>This endpoint requires a valid Bearer token with admin privileges.</Warning>
+
+## Request parameters
+
+<ParamField body="id_producto" type="number" required>
+  The unique identifier of the product to update.
+</ParamField>
+
+<ParamField body="nmproducto" type="string">
+  New name for the product.
+</ParamField>
+
+<ParamField body="descripcion" type="string">
+  New description for the product.
+</ParamField>
+
+<ParamField body="categoria" type="string">
+  New category for the product.
+</ParamField>
+
+<ParamField body="precio" type="number">
+  New price for the product.
+</ParamField>
+
+<ParamField body="stock" type="number">
+  New stock quantity for the product.
+</ParamField>
+
+<Tip>Only include the fields you want to update. Any fields omitted from the request body will retain their current values.</Tip>
+
+## Response fields
+
+<ResponseField name="mensaje" type="string">
+  Confirmation message. Returns `"Producto actualizado correctamente"` on success.
+</ResponseField>
+
+## Error responses
+
+| Status | Body | Description |
+| ------ | ---- | ----------- |
+| `401`  | — | Missing or invalid Bearer token. |
+| `404`  | `{ "error": "Producto no encontrado" }` | No product exists with the given `id_producto`. |
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.example.com/api/EditProducto \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "id_producto": 1,
+    "precio": 18.99,
+    "stock": 80
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "mensaje": "Producto actualizado correctamente"
+}
+```
+
+```json 404
+{
+  "error": "Producto no encontrado"
+}
+```
+
+</ResponseExample>

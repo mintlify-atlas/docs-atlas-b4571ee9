@@ -1,0 +1,59 @@
+---
+title: 'Cancel purchase'
+description: 'POST /api/DelCompra — delete a purchase record by ID. Requires authentication.'
+api: 'POST /api/DelCompra'
+---
+
+<Note>
+  This endpoint requires a valid Bearer token in the `Authorization` header.
+</Note>
+
+## Request
+
+### Body parameters
+
+<ParamField body="id_compra" type="integer" required>
+  ID of the purchase to cancel.
+</ParamField>
+
+## Response
+
+### 200 — success
+
+<ResponseField name="mensaje" type="string">
+  Confirmation message: `"Compra cancelada"`.
+</ResponseField>
+
+### 404 — not found
+
+<ResponseField name="error" type="string">
+  Error message: `"Compra no encontrada"`.
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.happypets.com/api/DelCompra \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"id_compra": 15}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "mensaje": "Compra cancelada"
+}
+```
+
+```json 404
+{
+  "error": "Compra no encontrada"
+}
+```
+
+</ResponseExample>

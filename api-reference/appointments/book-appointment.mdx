@@ -1,0 +1,99 @@
+---
+title: 'Book appointment'
+description: 'POST /api/ReservarCita — reserve a new appointment for a client. Requires authentication.'
+api: 'POST /api/ReservarCita'
+---
+
+<Note>
+  This endpoint requires a valid Bearer token in the `Authorization` header.
+</Note>
+
+## Request
+
+### Body parameters
+
+<ParamField body="fecha" type="string" required>
+  Appointment date. Format: `YYYY-MM-DD`.
+</ParamField>
+
+<ParamField body="hora" type="string" required>
+  Appointment time. Format: `HH:MM` (24-hour).
+</ParamField>
+
+<ParamField body="nm_mascota" type="string" required>
+  Name of the pet.
+</ParamField>
+
+<ParamField body="id_cliente" type="integer">
+  ID of the client booking the appointment.
+</ParamField>
+
+<ParamField body="id_servicio" type="integer">
+  ID of the service requested.
+</ParamField>
+
+<Tip>
+  On success, a notification is automatically sent to the administrator account.
+</Tip>
+
+## Response
+
+### 200 — success
+
+<ResponseField name="message" type="string">
+  Confirmation message: `"Cita reservada correctamente"`.
+</ResponseField>
+
+### 400 — validation error
+
+<ResponseField name="error" type="object">
+  An object containing validation error messages keyed by field name.
+  <Expandable title="properties">
+    <ResponseField name="fecha" type="string[]">
+      Errors for the `fecha` field, if any.
+    </ResponseField>
+    <ResponseField name="hora" type="string[]">
+      Errors for the `hora` field, if any.
+    </ResponseField>
+    <ResponseField name="nm_mascota" type="string[]">
+      Errors for the `nm_mascota` field, if any.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.happypets.com/api/ReservarCita \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "fecha": "2026-04-15",
+    "hora": "10:30",
+    "nm_mascota": "Luna",
+    "id_cliente": 42,
+    "id_servicio": 3
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Cita reservada correctamente"
+}
+```
+
+```json 400
+{
+  "error": {
+    "fecha": ["The fecha field is required."],
+    "nm_mascota": ["The nm_mascota field is required."]
+  }
+}
+```
+
+</ResponseExample>

@@ -1,80 +1,152 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: 'Quickstart'
+description: 'Get up and running with the HappyPets API in minutes.'
+keywords: ['quickstart', 'setup', 'getting started', 'happypets', 'veterinary']
 ---
 
-## Get started in three steps
+This guide walks you through cloning the project, starting the server, and making your first authenticated API call.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Clone the repository">
+    Clone the HappyPets API repository and navigate into the project directory.
 
-### Step 1: Set up your local environment
+    ```bash
+    git clone https://github.com/your-org/happypets-api.git
+    cd happypets-api
+    ```
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Install dependencies">
+    Install PHP dependencies via Composer.
 
-### Step 2: Deploy your changes
+    ```bash
+    composer install
+    ```
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Configure the environment">
+    Copy the example environment file and update it with your database credentials.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    Open `.env` and set your database connection:
 
-### Step 3: Go live
+    ```bash
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=happypets
+    DB_USERNAME=root
+    DB_PASSWORD=your_password
+    ```
+  </Step>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  <Step title="Run migrations">
+    Create the database tables, including the `personal_access_tokens` table used for authentication.
+
+    ```bash
+    php artisan migrate
+    ```
+  </Step>
+
+  <Step title="Start the development server">
+    Start the Laravel development server. By default it listens on port 8000.
+
+    ```bash
+    php artisan serve
+    ```
+
+    The API is now available at `http://127.0.0.1:8000/api`.
+  </Step>
+
+  <Step title="Register a user">
+    Create a new user account. On success the API returns a bearer token you will use for all protected requests.
+
+    ```bash
+    curl --request POST \
+      --url http://127.0.0.1:8000/api/Registro \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "dni": "12345678",
+        "telefono": "987654321",
+        "password": "secret123",
+        "password_confirmation": "secret123"
+      }'
+    ```
+
+    **Response**
+
+    ```json
+    {
+      "mensaje": "Registro exitoso",
+      "token": "1|abc123xyz..."
+    }
+    ```
+
+    <Note>
+      Save the `token` value. You will include it as a Bearer token in subsequent requests.
+    </Note>
+  </Step>
+
+  <Step title="Authenticate and get a token">
+    If you already have an account, use the login endpoint to obtain a fresh token.
+
+    ```bash
+    curl --request POST \
+      --url http://127.0.0.1:8000/api/Autenticar \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "dni": "12345678",
+        "password": "secret123"
+      }'
+    ```
+
+    **Response**
+
+    ```json
+    {
+      "mensaje": "Autenticado",
+      "token": "2|def456uvw..."
+    }
+    ```
+  </Step>
+
+  <Step title="Call a protected endpoint">
+    Use the token to fetch the authenticated user's profile from the `DatosUsuario` endpoint.
+
+    ```bash
+    curl --request GET \
+      --url http://127.0.0.1:8000/api/DatosUsuario \
+      --header 'Authorization: Bearer 2|def456uvw...'
+    ```
+
+    **Response**
+
+    ```json
+    {
+      "user": {
+        "id": 1,
+        "dni": "12345678",
+        "telefono": "987654321",
+        "permisos": "Usuario"
+      }
+    }
+    ```
+
+    A `401 Unauthorized` response means the token is missing, malformed, or expired. See [Authentication](/authentication) for details.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+<Columns cols={2}>
+  <Card title="Authentication" icon="key" href="/authentication">
+    Learn how tokens work, how roles are assigned, and how to protect requests.
+  </Card>
+  <Card title="API reference" icon="book" href="/api-reference">
+    Explore all available endpoints for appointments, products, and services.
+  </Card>
+</Columns>

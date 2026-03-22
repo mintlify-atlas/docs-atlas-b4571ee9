@@ -1,0 +1,76 @@
+---
+title: 'Get user purchases'
+description: 'POST /api/UserCompra — retrieve all purchases for a specific client. Requires authentication.'
+api: 'POST /api/UserCompra'
+---
+
+<Note>
+  This endpoint requires a valid Bearer token in the `Authorization` header.
+</Note>
+
+## Request
+
+### Body parameters
+
+<ParamField body="id_cliente" type="integer" required>
+  ID of the client whose purchase history you want to retrieve.
+</ParamField>
+
+## Response
+
+### 200 — success
+
+<ResponseField name="compras" type="object[]">
+  Array of purchase records for the specified client.
+  <Expandable title="purchase properties">
+    <ResponseField name="id" type="integer">
+      Unique purchase ID.
+    </ResponseField>
+    <ResponseField name="id_cliente" type="integer">
+      ID of the client.
+    </ResponseField>
+    <ResponseField name="id_producto" type="integer">
+      ID of the purchased product.
+    </ResponseField>
+    <ResponseField name="cantidad" type="integer">
+      Quantity purchased.
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of when the purchase was recorded.
+    </ResponseField>
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp of when the record was last updated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.happypets.com/api/UserCompra \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"id_cliente": 42}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "compras": [
+    {
+      "id": 15,
+      "id_cliente": 42,
+      "id_producto": 7,
+      "cantidad": 2,
+      "created_at": "2026-03-18T09:00:00.000000Z",
+      "updated_at": "2026-03-18T09:00:00.000000Z"
+    }
+  ]
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,147 @@
+---
+title: 'Installation'
+description: 'Get the HappyPets API running locally in a few minutes.'
+keywords: ['installation', 'setup', 'laravel', 'composer', 'sqlite', 'mysql']
+---
+
+This guide walks you through cloning, configuring, and running the HappyPets API on your local machine.
+
+## Prerequisites
+
+Before you begin, make sure the following tools are installed:
+
+| Requirement | Minimum version | Notes |
+|---|---|---|
+| PHP | 8.2 | Extensions: `pdo_sqlite` or `pdo_mysql`, `mbstring`, `openssl` |
+| Composer | 2.x | [getcomposer.org](https://getcomposer.org) |
+| SQLite **or** MySQL | 3.x / 8.x | SQLite is used by default; no extra setup needed |
+| Git | any | For cloning the repository |
+
+<Tip>
+  On macOS, you can install all prerequisites with [Homebrew](https://brew.sh): `brew install php composer sqlite`.
+</Tip>
+
+## Setup steps
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/your-org/happypets-api.git
+    cd happypets-api
+    ```
+  </Step>
+
+  <Step title="Install PHP dependencies">
+    ```bash
+    composer install
+    ```
+
+    Composer downloads all packages listed in `composer.json`, including Laravel 11 and Sanctum.
+  </Step>
+
+  <Step title="Create the environment file">
+    ```bash
+    cp .env.example .env
+    ```
+
+    The `.env` file is where you configure your database, mail, and other runtime settings. It is not committed to version control.
+  </Step>
+
+  <Step title="Generate the application key">
+    ```bash
+    php artisan key:generate
+    ```
+
+    This writes a unique `APP_KEY` value into your `.env` file. Laravel uses it for encryption and session signing. Never share this key publicly.
+  </Step>
+
+  <Step title="Configure your database">
+    The default configuration uses SQLite, which requires no additional setup. If you prefer MySQL, update the relevant variables in `.env` before running migrations.
+
+    <CodeGroup>
+
+    ```ini SQLite (default)
+    DB_CONNECTION=sqlite
+    # DB_HOST=
+    # DB_PORT=
+    # DB_DATABASE=
+    # DB_USERNAME=
+    # DB_PASSWORD=
+    ```
+
+    ```ini MySQL
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=happypets
+    DB_USERNAME=root
+    DB_PASSWORD=your_password
+    ```
+
+    </CodeGroup>
+
+    For SQLite, Laravel automatically creates the database file at `database/database.sqlite` during the next step.
+  </Step>
+
+  <Step title="Run database migrations">
+    ```bash
+    php artisan migrate
+    ```
+
+    This creates all required tables: `users`, `productos`, `servicios`, `citas`, `compras`, `personal_access_tokens`, and `notifications`.
+  </Step>
+
+  <Step title="Create the storage symlink">
+    ```bash
+    php artisan storage:link
+    ```
+
+    This links `public/storage` to `storage/app/public`, making uploaded product and service images accessible over HTTP.
+  </Step>
+
+  <Step title="Start the development server">
+    ```bash
+    php artisan serve
+    ```
+
+    The API is now listening at `http://localhost:8000`.
+  </Step>
+
+  <Step title="Verify the API is running">
+    Send a request to confirm the server is responding:
+
+    ```bash
+    curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api
+    ```
+
+    You should receive a `200` or `404` response (depending on whether a root API route is defined). Either confirms Laravel is running.
+
+    To test authentication, register a user and request a token:
+
+    ```bash
+    curl -X POST http://localhost:8000/api/register \
+      -H "Content-Type: application/json" \
+      -d '{"dni":"12345678","telefono":"600000000","password":"secret123","permisos":"cliente"}'
+    ```
+  </Step>
+</Steps>
+
+## File storage paths
+
+After setup, uploaded images are stored in:
+
+- **Product images:** `public/ServidorProductos/`
+- **Service images:** `public/ServidorServicios/`
+
+These directories are served statically and do not require additional configuration in development.
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Configuration" icon="sliders" href="/guides/configuration">
+    Learn about all available environment variables and how to tune the API for your environment.
+  </Card>
+  <Card title="Error handling" icon="triangle-alert" href="/guides/errors">
+    Understand the standard error response format and HTTP status codes used by the API.
+  </Card>
+</Columns>

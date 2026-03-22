@@ -1,0 +1,67 @@
+---
+title: "Introduction"
+description: "HappyPets API — a RESTful backend for veterinary clinic management, built with Laravel"
+---
+
+# Welcome to HappyPets API
+
+HappyPets API is a RESTful backend service for a veterinary clinic, built with **Laravel 11** and **Laravel Sanctum**. It powers appointment scheduling, product catalog management, and pet care service listings for the HappyPets veterinary clinic.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Make your first API call in minutes
+  </Card>
+  <Card title="Authentication" icon="lock" href="/authentication">
+    Learn how token-based auth works
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/auth/register">
+    Explore all available endpoints
+  </Card>
+  <Card title="Installation Guide" icon="server" href="/guides/installation">
+    Set up and run the API locally
+  </Card>
+</CardGroup>
+
+## What you can do with HappyPets API
+
+<CardGroup cols={2}>
+  <Card title="User registration & login" icon="user">
+    Register clients with their DNI and phone number. Authenticate and receive a Personal Access Token for secured requests.
+  </Card>
+  <Card title="Appointment booking" icon="calendar">
+    Allow clients to reserve, view, and cancel veterinary appointments for their pets.
+  </Card>
+  <Card title="Product catalog" icon="box">
+    Browse, purchase, and manage pet products. Admins can add, edit, and delete products with image uploads.
+  </Card>
+  <Card title="Services catalog" icon="stethoscope">
+    List veterinary services, filter by category, and view individual service details.
+  </Card>
+  <Card title="Purchase management" icon="shopping-cart">
+    Clients can create, view, and cancel product purchases.
+  </Card>
+  <Card title="Notifications" icon="bell">
+    Administrators receive notifications when new appointments are booked.
+  </Card>
+</CardGroup>
+
+## Tech stack
+
+| Component | Technology |
+|-----------|-----------|
+| Framework | Laravel 11 |
+| Authentication | Laravel Sanctum (Personal Access Tokens) |
+| Database | SQLite (configurable) |
+| Language | PHP 8.2+ |
+| File storage | Local filesystem (`public/ServidorProductos`, `public/ServidorServicios`) |
+
+## Access levels
+
+The API has two user roles:
+
+- **Usuario** — Standard client. Can book appointments, browse catalog, make purchases.
+- **Administrador** — Full access. Can manage products, services, view all appointments, and receive booking notifications.
+
+<Note>
+  The admin role is currently assigned by DNI match in the registration logic. See the [authentication guide](/authentication) for details.
+</Note>

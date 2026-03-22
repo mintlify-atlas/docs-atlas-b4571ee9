@@ -1,0 +1,194 @@
+---
+title: 'Configuration'
+description: 'Environment variables and runtime settings for the HappyPets API.'
+keywords: ['configuration', 'environment', 'env', 'database', 'mail', 'storage', 'queue']
+---
+
+All configuration is managed through the `.env` file in the project root. Copy `.env.example` to `.env` before editing.
+
+<Warning>
+  Never commit your `.env` file to version control. It contains secrets such as `APP_KEY` and database credentials. The `.gitignore` already excludes it by default.
+</Warning>
+
+## Application settings
+
+<ParamField path="APP_NAME" type="string" default="Laravel">
+  The display name of the application. Used in mail templates and log entries.
+</ParamField>
+
+<ParamField path="APP_ENV" type="string" default="local">
+  The application environment. Accepted values: `local`, `staging`, `production`. Controls certain framework behaviours such as error verbosity.
+</ParamField>
+
+<ParamField path="APP_KEY" type="string">
+  A 32-character random key used for encryption and session signing. Generate it with `php artisan key:generate`. **Required** — the application will not boot without it.
+</ParamField>
+
+<ParamField path="APP_DEBUG" type="boolean" default="true">
+  When `true`, full exception stack traces are returned in error responses. Set to `false` in production.
+</ParamField>
+
+<ParamField path="APP_TIMEZONE" type="string" default="UTC">
+  The default timezone used for date/time operations throughout the application.
+</ParamField>
+
+<ParamField path="APP_URL" type="string" default="http://localhost">
+  The canonical base URL of the application. Used when generating absolute URLs (e.g., in mail templates and storage links).
+</ParamField>
+
+<Warning>
+  In production, set `APP_DEBUG=false` to prevent sensitive application internals from being exposed in error responses. Set `APP_URL` to your actual domain to ensure links and redirects work correctly.
+</Warning>
+
+## Database configuration
+
+The API supports **SQLite** (default, no extra setup) and **MySQL**.
+
+<CodeGroup>
+
+```ini SQLite
+DB_CONNECTION=sqlite
+# Remaining DB_* variables can be omitted or left commented out.
+# Laravel will use database/database.sqlite automatically.
+```
+
+```ini MySQL
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=happypets
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
+</CodeGroup>
+
+| Variable | Description |
+|---|---|
+| `DB_CONNECTION` | Driver to use: `sqlite` or `mysql` |
+| `DB_HOST` | Database server hostname (MySQL only) |
+| `DB_PORT` | Database server port (MySQL default: `3306`) |
+| `DB_DATABASE` | Database name (MySQL) or path to `.sqlite` file |
+| `DB_USERNAME` | Database user (MySQL only) |
+| `DB_PASSWORD` | Database password (MySQL only) |
+
+<Note>
+  When using SQLite, the database file is created automatically at `database/database.sqlite` the first time you run `php artisan migrate`. No manual file creation is required.
+</Note>
+
+## Session, queue, and cache
+
+All three drivers default to `database`, which means they share the same database connection as the rest of the application.
+
+<ParamField path="SESSION_DRIVER" type="string" default="database">
+  Storage backend for user sessions. Other options: `file`, `cookie`, `redis`.
+</ParamField>
+
+<ParamField path="QUEUE_CONNECTION" type="string" default="database">
+  Queue backend for dispatched jobs and notifications. Other options: `sync` (no queue), `redis`.
+</ParamField>
+
+<ParamField path="CACHE_STORE" type="string" default="database">
+  Cache backend. Other options: `file`, `redis`, `memcached`.
+</ParamField>
+
+<Note>
+  Using `QUEUE_CONNECTION=sync` processes jobs immediately in the same request, which is useful for local development but not suitable for production workloads.
+</Note>
+
+## Mail configuration
+
+The API uses Laravel's mail system for sending notifications (e.g., appointment confirmations).
+
+<ParamField path="MAIL_MAILER" type="string" default="log">
+  Mail transport to use. `log` writes emails to the Laravel log file instead of sending them — ideal for local development. For production, use `smtp`, `sendmail`, `ses`, or `mailgun`.
+</ParamField>
+
+<ParamField path="MAIL_HOST" type="string" default="127.0.0.1">
+  SMTP server hostname. Only used when `MAIL_MAILER=smtp`.
+</ParamField>
+
+<ParamField path="MAIL_PORT" type="number" default="2525">
+  SMTP server port. Common values: `587` (TLS), `465` (SSL), `25` (unencrypted).
+</ParamField>
+
+<ParamField path="MAIL_FROM_ADDRESS" type="string" default="hello@example.com">
+  The `From` address for all outbound emails.
+</ParamField>
+
+<ParamField path="MAIL_FROM_NAME" type="string" default="${APP_NAME}">
+  The sender name shown in email clients. Defaults to the value of `APP_NAME`.
+</ParamField>
+
+<Tip>
+  During local development, keep `MAIL_MAILER=log` and inspect sent emails in `storage/logs/laravel.log`.
+</Tip>
+
+## File storage
+
+Uploaded images are stored inside Laravel's public disk and served directly over HTTP.
+
+| Asset type | Storage path |
+|---|---|
+| Product images | `public/ServidorProductos/` |
+| Service images | `public/ServidorServicios/` |
+
+After running `php artisan storage:link`, these files are accessible at:
+
+```
+http://localhost:8000/storage/ServidorProductos/{filename}
+http://localhost:8000/storage/ServidorServicios/{filename}
+```
+
+<Note>
+  In production, consider pointing `APP_URL` to your actual domain so that any generated file URLs resolve correctly for clients.
+</Note>
+
+## Complete `.env` reference
+
+<AccordionGroup>
+  <Accordion title="Application">
+
+    | Variable | Default | Description |
+    |---|---|---|
+    | `APP_NAME` | `Laravel` | Application display name |
+    | `APP_ENV` | `local` | Runtime environment |
+    | `APP_KEY` | *(empty)* | Encryption key — must be generated |
+    | `APP_DEBUG` | `true` | Enable verbose error output |
+    | `APP_TIMEZONE` | `UTC` | Default timezone |
+    | `APP_URL` | `http://localhost` | Canonical base URL |
+
+  </Accordion>
+  <Accordion title="Database">
+
+    | Variable | Default | Description |
+    |---|---|---|
+    | `DB_CONNECTION` | `sqlite` | Database driver |
+    | `DB_HOST` | `127.0.0.1` | Server hostname (MySQL) |
+    | `DB_PORT` | `3306` | Server port (MySQL) |
+    | `DB_DATABASE` | `laravel` | Database name (MySQL) |
+    | `DB_USERNAME` | `root` | Database user (MySQL) |
+    | `DB_PASSWORD` | *(empty)* | Database password (MySQL) |
+
+  </Accordion>
+  <Accordion title="Session, queue, cache">
+
+    | Variable | Default | Description |
+    |---|---|---|
+    | `SESSION_DRIVER` | `database` | Session storage backend |
+    | `QUEUE_CONNECTION` | `database` | Queue backend |
+    | `CACHE_STORE` | `database` | Cache backend |
+
+  </Accordion>
+  <Accordion title="Mail">
+
+    | Variable | Default | Description |
+    |---|---|---|
+    | `MAIL_MAILER` | `log` | Mail transport |
+    | `MAIL_HOST` | `127.0.0.1` | SMTP hostname |
+    | `MAIL_PORT` | `2525` | SMTP port |
+    | `MAIL_FROM_ADDRESS` | `hello@example.com` | Sender address |
+    | `MAIL_FROM_NAME` | `${APP_NAME}` | Sender display name |
+
+  </Accordion>
+</AccordionGroup>

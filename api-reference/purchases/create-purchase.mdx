@@ -1,0 +1,85 @@
+---
+title: 'Create purchase'
+description: 'POST /api/NewCompra — record a new product purchase for a client. Requires authentication.'
+api: 'POST /api/NewCompra'
+---
+
+<Note>
+  This endpoint requires a valid Bearer token in the `Authorization` header.
+</Note>
+
+## Request
+
+### Body parameters
+
+<ParamField body="id_cliente" type="integer" required>
+  ID of the client making the purchase.
+</ParamField>
+
+<ParamField body="id_producto" type="integer" required>
+  ID of the product being purchased.
+</ParamField>
+
+<ParamField body="cantidad" type="integer" required>
+  Quantity of the product to purchase.
+</ParamField>
+
+## Response
+
+### 200 — success
+
+<ResponseField name="mensaje" type="string">
+  Confirmation message: `"Compra realizada"`.
+</ResponseField>
+
+### 400 — validation error
+
+<ResponseField name="error" type="object">
+  An object containing validation error messages keyed by field name.
+  <Expandable title="properties">
+    <ResponseField name="id_cliente" type="string[]">
+      Errors for the `id_cliente` field, if any.
+    </ResponseField>
+    <ResponseField name="id_producto" type="string[]">
+      Errors for the `id_producto` field, if any.
+    </ResponseField>
+    <ResponseField name="cantidad" type="string[]">
+      Errors for the `cantidad` field, if any.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api.happypets.com/api/NewCompra \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "id_cliente": 42,
+    "id_producto": 7,
+    "cantidad": 2
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "mensaje": "Compra realizada"
+}
+```
+
+```json 400
+{
+  "error": {
+    "id_cliente": ["The id_cliente field is required."],
+    "cantidad": ["The cantidad field is required."]
+  }
+}
+```
+
+</ResponseExample>
