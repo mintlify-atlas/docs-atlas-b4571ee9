@@ -1,0 +1,85 @@
+{
+  "projectType": "api-service",
+  "projectName": "HappyPets API",
+  "projectDescription": "A RESTful API for a veterinary clinic (HappyPets) built with Laravel, supporting user authentication, appointment scheduling, product management, and purchases.",
+  "theme": "sequoia",
+  "primaryColor": "#2E7D32",
+  "lightColor": "#A5D6A7",
+  "darkColor": "#1B5E20",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "authentication"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/installation", "guides/configuration", "guides/errors"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Auth",
+            "pages": ["api-reference/auth/register", "api-reference/auth/login", "api-reference/auth/user-data", "api-reference/auth/list-users"]
+          },
+          {
+            "group": "Services",
+            "pages": ["api-reference/services/list-services", "api-reference/services/filter-services", "api-reference/services/get-service", "api-reference/services/create-service"]
+          },
+          {
+            "group": "Products",
+            "pages": ["api-reference/products/list-products", "api-reference/products/create-product", "api-reference/products/edit-product", "api-reference/products/delete-product"]
+          },
+          {
+            "group": "Appointments",
+            "pages": ["api-reference/appointments/book-appointment", "api-reference/appointments/list-appointments", "api-reference/appointments/user-appointments", "api-reference/appointments/cancel-appointment"]
+          },
+          {
+            "group": "Purchases",
+            "pages": ["api-reference/purchases/create-purchase", "api-reference/purchases/user-purchases", "api-reference/purchases/cancel-purchase"]
+          },
+          {
+            "group": "Notifications",
+            "pages": ["api-reference/notifications/get-notifications"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Token-based authentication using Laravel Sanctum (Personal Access Tokens)",
+    "Appointment booking and management for veterinary services",
+    "Product catalog management with image uploads",
+    "Veterinary services catalog with category filtering",
+    "Purchase/order management for pet products",
+    "Admin notifications for new appointments",
+    "Role-based access (Administrator and Usuario roles)"
+  ],
+  "publicApiSurface": [
+    "POST /api/Registro - Register a new user",
+    "POST /api/Autenticar - Authenticate and retrieve token",
+    "GET /api/MostrarServicios - List all services (public)",
+    "GET /api/MostrarProductos - List all products (public)",
+    "POST /api/FiltrarServicio - Filter services by category (public)",
+    "GET /api/ShowServicio/{id} - Get a single service (public)",
+    "POST /api/ReservarCita - Book an appointment (protected)",
+    "GET /api/AllCitas - List all appointments (protected, admin)",
+    "GET /api/UserCita - List user appointments (protected)",
+    "POST /api/NewCompra - Create a purchase (protected)",
+    "POST /api/UserCompra - List user purchases (protected)",
+    "POST /api/DelCompra - Cancel a purchase (protected)",
+    "POST /api/AddProducto - Add a product (protected, admin)",
+    "POST /api/DelProducto - Delete a product (protected, admin)",
+    "POST /api/EditProducto - Edit a product (protected, admin)",
+    "POST /api/NewServicio - Create a service (protected, admin)",
+    "GET /api/DatosUsuario - Get authenticated user data (protected)",
+    "GET /api/Notificaciones/{id} - Get notifications for a user (protected)",
+    "GET /api/Ususarios - List all users (protected, admin)"
+  ]
+}
